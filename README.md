@@ -3,8 +3,8 @@
 Shortest paths by hand in Python, used for three problems: the cheapest attack on a network, the spread of malware over time, and road routes in Pakistan.
 
 [![CI](https://github.com/Abdullah1018961/ai-lab-05-dijkstra-astar/actions/workflows/ci.yml/badge.svg)](https://github.com/Abdullah1018961/ai-lab-05-dijkstra-astar/actions/workflows/ci.yml)
-![Python 3.12](https://img.shields.io/badge/python-3.12-0f766e)
-[![License: MIT](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-4f46e5)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0f766e)](LICENSE)
 
 ![Three maps of Pakistan showing the route from Wah Cantt to Rajanpur found by Dijkstra, A* with a safe heuristic, and A* with a heuristic that over-estimates](assets/astar_vs_dijkstra_map.png)
 
@@ -44,17 +44,21 @@ The map from the notebook, Lahore to Quetta on the lab data (blue = expanded, re
 | A*, h = 0.563 x haversine | 42.1 | 0 | none |
 | A*, h = haversine | 28.8 | 341 (2.7 %) | +75 km, Wah Cantt to Rajanpur |
 
-**Why 0.563?** In the lab data every road was at least as long as the straight line, so haversine was admissible. In this larger file 37 of the 155 roads are *shorter* than the straight line (Hub to Uthal: 50 km by road, about 89 km straight), so plain haversine can over-estimate. Multiplying it by the smallest road / straight-line ratio makes it safe again. The coordinates are approximate, so roads close to the limit could change side, but 16 of the 37 are too short by more than 13 km.
+**Why 0.563?** In the lab data every road was at least as long as the straight line, so haversine was admissible. In this larger file 37 of the 155 roads are *shorter* than the straight line (Hub to Uthal: 50 km by road, about 89 km straight), so plain haversine can over-estimate. Multiplying it by the smallest road / straight-line ratio makes it safe again. The coordinates are approximate, so roads close to the limit could change side, but 16 of the 37 are too short by more than 13 km, about twice the largest coordinate error found (6.3 km).
 
 ## How it works
 
 **Dijkstra** always settles the cheapest node that is left, then relaxes its neighbours:
 
-$$d(v) = \min\big(d(v),\; d(u) + w(u, v)\big)$$
+```math
+d(v) = \min\big(d(v),\; d(u) + w(u, v)\big)
+```
 
 **A\*** uses the same queue, ordered by $f(n) = g(n) + h(n)$: the cost so far plus an estimate of the rest. With $h = 0$ it is Dijkstra. If $h$ never over-estimates (it is *admissible*), the route is still the shortest. Here $h$ is the great-circle distance to the goal:
 
-$$h(n) = 2R \arcsin\sqrt{\sin^2\tfrac{\Delta\varphi}{2} + \cos\varphi_1 \cos\varphi_2 \sin^2\tfrac{\Delta\lambda}{2}}, \quad R = 6371 \text{ km}$$
+```math
+h(n) = 2R \arcsin\sqrt{\sin^2\tfrac{\Delta\varphi}{2} + \cos\varphi_1 \cos\varphi_2 \sin^2\tfrac{\Delta\lambda}{2}}, \quad R = 6371 \text{ km}
+```
 
 ```mermaid
 flowchart LR
@@ -138,7 +142,7 @@ The full written answers are in [the report](report/lab05_dijkstra_astar_report.
 
 ---
 
-**Abdullah Haider**, 2025(S)-CYS-69, Section B, Cyber Security<br>
-CYS-241L Artificial Intelligence (Lab), Instructor: Hafiz Muhammad Mubashar Imran<br>
-University of Engineering and Technology, Lahore<br>
-All labs: [AI_ML_LAB_CYS_69](https://github.com/Abdullah1018961/AI_ML_LAB_CYS_69)
+**Abdullah Haider** · 2025(S)-CYS-69 · Section B<br>
+CYS-241L Artificial Intelligence · Instructor: Hafiz Muhammad Mubashar Imran<br>
+Department of Cyber Security, University of Engineering and Technology (UET), Lahore<br>
+[All labs](https://github.com/Abdullah1018961/AI_ML_LAB_CYS_69)
