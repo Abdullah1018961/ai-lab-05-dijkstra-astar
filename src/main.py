@@ -47,6 +47,9 @@ def run_attack(folder: Path, demo: bool) -> None:
     rows = [[s, dist[s], arrow(get_path(parent, s))] for s in order]
     print(format_table(["System", "Effort", "Cheapest path"], rows))
 
+    if target not in dist:
+        print(f"\n{target} cannot be reached from {start}.")
+        return
     fewest = bfs_path(attack, start, target)
     print(f"\nBFS path     : {arrow(fewest)} ({path_cost(attack, fewest)} h)")
     print(f"Dijkstra path: {arrow(get_path(parent, target))} ({dist[target]} h)\n")
