@@ -6,15 +6,19 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 
 import astar_roads as ar
+from attack_tool import EXAMPLE_CSV, load_network
 from data_loader import CITIES_CSV, CITY_COORDS_CSV, DATA_DIR
+from graph_tools import dijkstra_all, get_path
 from lab_notebook import (
     printed_hardening_efforts,
     printed_infection_tree,
     printed_trips,
     saved_png,
 )
+from min_cut import bfs_parents, min_cut, remove_links, total_cost
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 TEAL, INDIGO, AMBER, RED, SLATE = "#0f766e", "#4f46e5", "#f59e0b", "#ef4444", "#64748b"
@@ -116,11 +120,80 @@ def lab_results() -> None:
     plt.close(fig)
 
 
+# Where each system of data/example_network.csv is drawn (x, y).
+PLACES = {
+    "Internet": (0, 2), "Web-Server": (2.2, 4), "Employee-PC": (2.2, 2), "VPN-Gateway": (2.2, 0),
+    "App-Server": (5, 4), "File-Server": (4.8, 2.1), "Admin-PC": (6.6, 0),
+    "Backup-Server": (7, 2.4), "Domain-Controller": (9, 0), "Database": (9.4, 2.4),
+}
+
+
+def attack_map() -> None:
+    """The illustrative network with the cheapest attack and the cheapest cut."""
+    net = load_network(EXAMPLE_CSV)
+    start, target = "Internet", "Database"
+    dist, parent = dijkstra_all(net.graph, start)
+    path = get_path(parent, target)
+    attack = set(zip(path, path[1:]))
+    cut = min_cut(net.graph, start, target, net.cut_cost)
+    reached = bfs_parents(remove_links(net.graph, cut), start)
+
+    fig, ax = plt.subplots(figsize=(12, 6.4))
+    boxes = {}
+    for name, (x, y) in PLACES.items():
+        inside = name in reached
+        boxes[name] = ax.text(
+            x, y, name, ha="center", va="center", fontsize=10.5, zorder=5,
+            fontweight="bold" if name in (start, target) else "normal",
+            bbox={"boxstyle": "round,pad=0.45", "linewidth": 1.6,
+                  "facecolor": "#fee2e2" if inside else "#ccfbf1",
+                  "edgecolor": RED if inside else TEAL},
+        ).get_bbox_patch()
+    for a, b in net.technique:
+        (x1, y1), (x2, y2) = PLACES[a], PLACES[b]
+        on_path = (a, b) in attack
+        ax.annotate("", xy=(x2, y2), xytext=(x1, y1), zorder=1, arrowprops={
+            "arrowstyle": "-|>", "mutation_scale": 16, "shrinkA": 1, "shrinkB": 2,
+            "patchA": boxes[a], "patchB": boxes[b],  # start and end at the edge of the boxes
+            "color": RED if on_path else "#94a3b8", "linewidth": 3.2 if on_path else 1.3,
+        })
+        if (a, b) in cut:
+            x, y = x1 + 0.6 * (x2 - x1), y1 + 0.6 * (y2 - y1)
+            ax.scatter(x, y, s=230, marker="X", color=TEAL, edgecolor="white", zorder=4)
+        ax.text(
+            x1 + 0.42 * (x2 - x1), y1 + 0.42 * (y2 - y1), f"{net.graph[a][b]:g} h", fontsize=9,
+            ha="center", va="center", zorder=3,
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2},
+        )
+    ax.legend(
+        handles=[
+            Line2D([], [], color=RED, linewidth=3.2, label=f"Cheapest attack, {dist[target]:g} h"),
+            Line2D([], [], color=TEAL, marker="X", linestyle="", markersize=12,
+                   label=f"Minimum cut: {len(cut)} links, "
+                         f"total cut_cost {total_cost(cut, net.cut_cost):g}"),
+            Line2D([], [], color=RED, marker="s", linestyle="", markersize=11,
+                   markerfacecolor="#fee2e2", label="Still reachable after the cut"),
+            Line2D([], [], color=TEAL, marker="s", linestyle="", markersize=11,
+                   markerfacecolor="#ccfbf1", label="Not reachable after the cut"),
+        ],
+        loc="upper center", bbox_to_anchor=(0.5, 0.02), ncol=4, frameon=False,
+    )
+    ax.set_title("Cheapest attack and cheapest cut (illustrative network, invented numbers)",
+                 fontsize=14, fontweight="bold")
+    ax.set_xlim(-0.8, 10.3)
+    ax.set_ylim(-0.6, 4.5)
+    ax.axis("off")
+    fig.tight_layout()
+    fig.savefig(ASSETS / "attack_path_min_cut.png")
+    plt.close(fig)
+
+
 def main() -> None:
     """Write all images."""
     ASSETS.mkdir(exist_ok=True)
     route_map("Wah Cantt", "Rajanpur")  # the trip with the biggest detour in `main.py compare`
     lab_results()
+    attack_map()
     (ASSETS / "notebook_lahore_quetta.png").write_bytes(saved_png("Task 3, Part B (3, bonus)"))
     print(f"Images written to {ASSETS}")
 
