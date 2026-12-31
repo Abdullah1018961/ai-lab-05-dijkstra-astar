@@ -6,6 +6,19 @@
 |---|---|
 | `pakistan-cities-dataset.csv` | `origin,destination,distance`: 155 roads between 112 cities, km. From my AI lab folder, unchanged. The distances are rounded and some are shorter than the straight line between the two cities. |
 | `city_coordinates.csv` | `city,latitude,longitude` for the same 112 cities. **Approximate** city-centre positions (2 decimals) added for this repository. This is not the lab's coordinate file. For the 27 cities of the lab, the straight-line distance to Quetta agrees with the notebook output to within 6.3 km. |
+| `example_network.csv` | **ILLUSTRATIVE.** A small office network (10 systems, 16 one-way links) **invented** to demonstrate `src/attack_tool.py`. It is not the lab data and not a real office, and every hour and cost in it is made up. |
+
+### Columns of `example_network.csv`
+
+Use the same columns to describe your own network.
+
+| Column | Needed | Meaning |
+|---|---|---|
+| `from`, `to` | yes | one-way attack step between two systems, one row per pair |
+| `effort_hours` | yes | attacker effort, 0 or more |
+| `technique` | yes | short text, for example `Phishing email` |
+| `attack_id` | no | MITRE ATT&CK ID such as `T1566` or `T1021.001`. If empty, the tool looks up the technique text in `src/attack_techniques.py` |
+| `cut_cost` | no | defender cost of closing the link, above 0, any unit. If the column is there, every row needs a value |
 
 ## Not included
 

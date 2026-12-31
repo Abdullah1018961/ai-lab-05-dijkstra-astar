@@ -1,0 +1,17 @@
+from,to,effort_hours,technique,attack_id,cut_cost
+Internet,Employee-PC,5,Phishing email,T1566,8
+Internet,VPN-Gateway,9,Credential stuffing,T1110.004,4
+Internet,Web-Server,8,Exploit in the public website,T1190,6
+Web-Server,App-Server,5,Hard-coded credentials in code,T1552.001,3
+Employee-PC,App-Server,7,RDP with reused password,T1021.001,2
+Employee-PC,File-Server,4,Admin share with reused password,T1021.002,2
+Employee-PC,Admin-PC,11,Phishing from a colleague's account,T1534,5
+VPN-Gateway,File-Server,5,Reused admin password,T1078,3
+VPN-Gateway,Admin-PC,8,RDP with reused password,T1021.001,2
+File-Server,Backup-Server,6,Backup password in a script,T1552.001,2
+File-Server,Admin-PC,9,Admin password dumped from memory,T1003,4
+App-Server,Database,6,Default database password,T1078.001,1
+Backup-Server,Database,4,Unencrypted database backup,T1005,3
+Admin-PC,Database,6,Admin login,T1078,4
+Admin-PC,Domain-Controller,5,Domain password dumped from memory,T1003,5
+Domain-Controller,Database,2,Domain admin rights,T1078.002,6
